@@ -8,17 +8,51 @@ public class Player : MonoBehaviour
     public Rigidbody2D rb;
     public float jump=5;
     private bool isgrounded=false;
-    
+    private Animator animator;
+    private Vector3 rotation;
+
     void Start()
     {
         rb=GetComponent<Rigidbody2D>();
+        animator=GetComponent<Animator>();
+        rotation=transform.eulerAngles; //دریافت جهت بازیکن
     }
 
-    // Update is called once per frame
     void Update()
     {
         float direction=Input.GetAxis("Horizontal");
-        transform.Translate(Vector2.right * speed *direction * Time.deltaTime);
+
+        //در حال حرکت به سمت چپ یا راست بود
+        if (direction != 0)
+        {
+            animator.SetBool("isRunning",true);
+        }
+        else //حرکت نکند
+        {
+            animator.SetBool("isRunning",false);
+        }
+
+        if (direction < 0)//چپ
+        {
+            transform.eulerAngles=rotation -new Vector3(0,180,0);
+            transform.Translate(Vector2.right * speed *-direction * Time.deltaTime);
+
+        }
+        if (direction > 0)//راست
+        {
+            transform.eulerAngles=rotation;
+            transform.Translate(Vector2.right * speed *direction * Time.deltaTime);
+        }
+
+        if (isgrounded == false)
+        {
+            animator.SetBool("isJumping",true);
+        }
+        else
+        {
+            animator.SetBool("isJumping",false);
+        }
+
         if (Input.GetKeyDown(KeyCode.Space) && isgrounded)
         {
             rb.AddForce(Vector2.up * jump , ForceMode2D.Impulse);
