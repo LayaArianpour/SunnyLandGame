@@ -11,6 +11,11 @@ public class Player : MonoBehaviour
     private Animator animator;
     private Vector3 rotation;
     private ScoreManager scoreManager;
+    public GameObject panel;
+    public GameObject camera;
+    
+    public float minCameraX;
+    public float maxCameraX;
 
     void Start()
     {
@@ -18,6 +23,7 @@ public class Player : MonoBehaviour
         animator=GetComponent<Animator>();
         rotation=transform.eulerAngles; //دریافت جهت بازیکن
         scoreManager=GameObject.FindGameObjectWithTag("ScoreText").GetComponent<ScoreManager>();
+
     }
 
     void Update()
@@ -60,12 +66,18 @@ public class Player : MonoBehaviour
             rb.AddForce(Vector2.up * jump , ForceMode2D.Impulse);
             isgrounded=false;
         }
+
     }
     private void OnCollisionEnter2D(Collision2D collision)
     {
         if (collision.gameObject.CompareTag("ground"))
         {
             isgrounded=true;
+        }
+        if (collision.gameObject.CompareTag("Enemy"))
+        {
+            Destroy(gameObject); // destroy froxy
+            panel.SetActive(true);
         }
     }
 
@@ -80,6 +92,23 @@ public class Player : MonoBehaviour
         {
             Destroy(other.gameObject);
         }
+        if (other.gameObject.CompareTag("frog"))
+        {
+            Destroy(gameObject); // destroy froxy
+            panel.SetActive(true);
+        }
     }
+
+    void LateUpdate()
+    {
+        Camera cam=camera.GetComponent<Camera>();
+
+        float halfWidth=cam.orthographicSize * cam.aspect;
+
+        float x= Mathf.Clamp(transform.position.x , minCameraX+halfWidth , maxCameraX-halfWidth);
+
+        camera.transform.position=new Vector3(x,0,-10);
+    }
+    
     
 }
