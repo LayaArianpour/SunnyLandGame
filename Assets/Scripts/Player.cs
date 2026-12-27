@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class Player : MonoBehaviour
 {
@@ -12,6 +13,8 @@ public class Player : MonoBehaviour
     private Vector3 rotation;
     private ScoreManager scoreManager;
     public GameObject panel;
+    public GameObject fire;
+    public GameObject cherryEffect;
     public GameObject camera;
     
     public float minCameraX;
@@ -76,6 +79,8 @@ public class Player : MonoBehaviour
         }
         if (collision.gameObject.CompareTag("Enemy"))
         {
+            Instantiate(fire,transform.position,Quaternion.identity); //ایجاد ابجکت برخلاف دیستروی
+            FindObjectOfType<AudioManager>().Play("GameOver"); //پخش صدای باخت 
             Destroy(gameObject); // destroy froxy
             panel.SetActive(true);
         }
@@ -85,17 +90,26 @@ public class Player : MonoBehaviour
     {
         if (other.gameObject.CompareTag("cherry"))
         {
-            Destroy(other.gameObject);
             scoreManager.AddScore();
-        }
-        if (other.gameObject.CompareTag("gem"))
-        {
+            FindObjectOfType<AudioManager>().Play("Coin"); //پخش صدای دریافت ابجکت
+            GameObject effect=Instantiate(cherryEffect,other.transform.position,Quaternion.identity); //ایجاد ابجکت برخلاف دیستروی
             Destroy(other.gameObject);
+            Destroy(effect,0.45f);
+        }
+        if (other.gameObject.CompareTag("gem")) //پایان بازی
+        {
+            FindObjectOfType<AudioManager>().Play("Goal"); //پخش صدای پایان لول
+            Destroy(other.gameObject);
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex+1); // به صورت داینامیک به لول بعد میرسد
         }
         if (other.gameObject.CompareTag("frog"))
         {
-            Destroy(gameObject); // destroy froxy
+            GameObject effect=Instantiate(fire,transform.position,Quaternion.identity); //ایجاد ابجکت برخلاف دیستروی
+            //Debug.Log("fire create");
+            FindObjectOfType<AudioManager>().Play("GameOver"); //پخش صدای باخت 
             panel.SetActive(true);
+            Destroy(gameObject); // destroy froxy
+           
         }
     }
 
